@@ -110,126 +110,6 @@ span {
   --box-border: 0.1rem solid red;
 }
 /* Customize ------------------------------------------------------------ */
-.loading-page {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  min-width: 375px;
-  height: 100dvh;
-  z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  background: #f8f6f3;
-  pointer-events: all;
-}
-
-.loader-stage {
-  position: relative;
-  width: min(calc(100% - 40px), 1100px);
-  height: 240px;
-  z-index: 2;
-}
-
-.loader-copy-mask {
-  position: absolute;
-  inset: 0;
-}
-
-@font-face {
-  font-family: "Noto Serif KR";
-  src: url("fonts/NotoSerifKR-SemiBold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-
-.loader-copy {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  white-space: nowrap;
-  text-align: center;
-  font-family: "Noto Serif KR", "Batang", serif;
-  font-size: clamp(21px, 4.9vw, 80px);
-  font-weight: 600;
-  font-synthesis: none;
-  line-height: 1.65;
-  letter-spacing: -0.04em;
-  color: #659355;
-  opacity: 0;
-}
-
-.loader-phrase-window {
-  position: relative;
-  display: inline-grid;
-  flex: 0 0 auto;
-  height: 1.65em;
-  padding-inline: 0.08em;
-  margin-inline: -0.08em;
-  overflow: hidden;
-}
-
-.loader-phrase {
-  --loader-color-start: #5b914b;
-  --loader-color-start-soft: #8cba77;
-  --loader-color-end-soft: #eaa2bc;
-  --loader-color-end: #df7c9d;
-  grid-area: 1 / 1;
-  display: block;
-  white-space: pre;
-  --loader-ink:
-    linear-gradient(
-      168deg,
-      transparent 12%,
-      rgba(255, 255, 255, 0.18) 23%,
-      transparent 36%,
-      rgba(255, 255, 255, 0.04) 56%,
-      rgba(255, 255, 255, 0.16) 68%,
-      transparent 80%
-    ),
-    linear-gradient(
-      90deg,
-      var(--loader-color-start) 0%,
-      var(--loader-color-start-soft) 35%,
-      #bbb8af 50%,
-      var(--loader-color-end-soft) 65%,
-      var(--loader-color-end) 100%
-    );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.loader-char {
-  display: inline-block;
-  background-image: var(--loader-ink);
-  background-size: var(--loader-line-width, 100%) 100%;
-  background-position: var(--loader-char-offset, 0px) 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transform: translateY(115%);
-  will-change: transform;
-}
-.loader-phrase--next {
-  --loader-color-start: #df7c9d;
-  --loader-color-start-soft: #eaa2bc;
-  --loader-color-end-soft: #8cba77;
-  --loader-color-end: #5b914b;
-}
-.loading-page[aria-hidden="true"] .loader-char {
-  will-change: auto;
-}
-
-.loading-page[aria-hidden="true"] {
-  pointer-events: none;
-}
-
 .express-top-btn {
   position: fixed;
   bottom: 2.5%;
@@ -4612,8 +4492,7 @@ main > .sec-planning > .text-box {
   background: #0c110f;
   clip-path: inset(29svh 18.75% calc(100% - 71svh) round 220px);
 }
-.sale-stage > .time-sale-wrapper::before,
-.sale-stage > .time-sale-wrapper::after {
+.sale-stage > .time-sale-wrapper::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -4622,17 +4501,10 @@ main > .sec-planning > .text-box {
 }
 .sale-stage > .time-sale-wrapper::before {
   background:
-    radial-gradient(ellipse at 92% 0%, #c6e8533d, transparent 26%),
-    radial-gradient(ellipse at 8% 53%, #b6e72f55, transparent 24%),
-    radial-gradient(ellipse at 52% 100%, #b2cf252b, transparent 35%),
-    radial-gradient(ellipse at 89% 75%, #63962633, transparent 24%);
-}
-.sale-stage > .time-sale-wrapper::after {
-  background-image:
-    linear-gradient(#bdd8780c 1px, transparent 1px),
-    linear-gradient(90deg, #bdd8780c 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: linear-gradient(#000, transparent 58%);
+    radial-gradient(ellipse at 92% 0%, #c6e85332, transparent 35%),
+    radial-gradient(ellipse at 8% 53%, #b6e72f40, transparent 30%),
+    radial-gradient(ellipse at 52% 100%, #b2cf2526, transparent 39%),
+    radial-gradient(ellipse at 89% 75%, #63962629, transparent 31%);
 }
 .sale-stage .top-box,
 .sale-stage .bottom-box {

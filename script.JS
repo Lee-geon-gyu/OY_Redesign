@@ -29,164 +29,8 @@ function splitMotionCharacters(element, className) {
   return characters;
 }
 
-// loadingPage ------------------------------ //
-function loadingPage__init() {
-  const loader = document.querySelector(".loading-page");
-  if (!loader) return;
-  const copy = loader.querySelector(".loader-copy");
-  const outgoing = loader.querySelector(".loader-phrase--current");
-  const incoming = loader.querySelector(".loader-phrase--next");
-  const firstCharacters = splitMotionCharacters(outgoing, "loader-char");
-  const nextCharacters = splitMotionCharacters(incoming, "loader-char");
-  const savedStyles = [document.documentElement, document.body].map(
-    (element) => ({
-      element,
-      overflow: element.style.overflow,
-      height: element.style.height,
-    }),
-  );
-  const surfaces = [...document.body.children]
-    .filter(
-      (element) =>
-        element !== loader &&
-        !["SCRIPT", "STYLE", "LINK"].includes(element.tagName),
-    )
-    .map((element) => ({ element, inert: element.inert }));
-  savedStyles.forEach(({ element }) => {
-    element.style.overflow = "hidden";
-    element.style.height = "100%";
-  });
-  surfaces.forEach(({ element }) => {
-    element.inert = true;
-  });
-  const blockedKeys = new Set([
-    " ",
-    "ArrowUp",
-    "ArrowDown",
-    "ArrowLeft",
-    "ArrowRight",
-    "PageUp",
-    "PageDown",
-    "Home",
-    "End",
-  ]);
-  const preventScroll = (event) => event.preventDefault();
-  const preventKey = (event) => {
-    if (blockedKeys.has(event.key)) event.preventDefault();
-  };
-  window.addEventListener("wheel", preventScroll, { passive: false });
-  window.addEventListener("touchmove", preventScroll, { passive: false });
-  document.addEventListener("keydown", preventKey);
-  let finished = false;
-  function finish() {
-    if (finished) return;
-    finished = true;
-    loader.dataset.stage = "complete";
-    gsap.set(loader, { display: "none" });
-    loader.setAttribute("aria-hidden", "true");
-    savedStyles.forEach(({ element, overflow, height }) => {
-      element.style.overflow = overflow;
-      element.style.height = height;
-    });
-    surfaces.forEach(({ element, inert }) => {
-      element.inert = inert;
-    });
-    window.removeEventListener("wheel", preventScroll);
-    window.removeEventListener("touchmove", preventScroll);
-    document.removeEventListener("keydown", preventKey);
-    document.dispatchEvent(new Event("oliveyoung:ready"));
-  }
-
-  function animate() {
-    [outgoing, incoming].forEach((phrase) => {
-      const bounds = phrase.getBoundingClientRect();
-      phrase.style.setProperty("--loader-line-width", bounds.width + "px");
-      phrase.querySelectorAll(".loader-char").forEach((character) => {
-        character.style.setProperty(
-          "--loader-char-offset",
-          bounds.left - character.getBoundingClientRect().left + "px",
-        );
-      });
-    });
-    const timeline = gsap.timeline({
-      data: "oliveyoung-loader",
-      onComplete: finish,
-    });
-    const stage = (name) => {
-      loader.dataset.stage = name;
-    };
-    const enterDuration = 1;
-    const stagger = 0.045;
-    const firstDuration =
-      enterDuration + stagger * (firstCharacters.length - 1);
-    const nextDuration = enterDuration + stagger * (nextCharacters.length - 1);
-    gsap.set(copy, { autoAlpha: 0 });
-    gsap.set([...firstCharacters, ...nextCharacters], {
-      y: 0,
-      yPercent: 115,
-      opacity: 1,
-    });
-    timeline
-      .addLabel("intro", 0.1)
-      .call(() => stage("intro"), [], "intro")
-      .set(copy, { autoAlpha: 1 }, "intro")
-      .to(
-        firstCharacters,
-        {
-          yPercent: 0,
-          duration: enterDuration,
-          stagger,
-          ease: "power3.out",
-        },
-        "intro",
-      )
-      .addLabel("first-copy", 0.1 + firstDuration)
-      .addLabel("phrase-roll", "first-copy+=1.25")
-      .call(() => stage("phrase-roll"), [], "phrase-roll")
-      .to(
-        firstCharacters,
-        {
-          yPercent: -115,
-          duration: 0.8,
-          stagger,
-          ease: "power2.inOut",
-        },
-        "phrase-roll",
-      )
-      .addLabel("second-enter", "phrase-roll+=0.22")
-      .to(
-        nextCharacters,
-        {
-          yPercent: 0,
-          duration: enterDuration,
-          stagger,
-          ease: "power3.out",
-        },
-        "second-enter",
-      )
-      .addLabel("second-copy", 0.1 + firstDuration + 1.25 + 0.22 + nextDuration)
-      .call(() => stage("second-copy"), [], "second-copy")
-      .addLabel("copy-fade-out", "second-copy+=1.6")
-      .call(() => stage("copy-fade-out"), [], "copy-fade-out")
-      .to(
-        copy,
-        { autoAlpha: 0, duration: 0.7, ease: "sine.inOut" },
-        "copy-fade-out",
-      )
-      .addLabel("fade-out", "copy-fade-out+=0.63")
-      .call(() => stage("fade-out"), [], "fade-out")
-      .to(
-        loader,
-        { autoAlpha: 0, duration: 0.7, ease: "sine.inOut" },
-        "fade-out",
-      );
-  }
-
-  const fontsReady = Promise.race([
-    document.fonts.ready,
-    new Promise((resolve) => setTimeout(resolve, 1000)),
-  ]);
-  fontsReady.then(animate).catch(finish);
+function pageImagesPending() {
+  return document.documentElement.classList.contains("images-pending");
 }
 
 // headerChangeOnSection ------------------------------ //
@@ -279,8 +123,8 @@ function bannerSwiper__init() {
       clickable: true,
     },
   });
-  // Start the first hero slide only once the new loader has finished.
-  if (document.querySelector(".loading-page")?.style.display !== "none") {
+  // Give the first hero slide its full time once the page is visible.
+  if (pageImagesPending()) {
     swiper.autoplay.stop();
     document.addEventListener(
       "oliveyoung:ready",
@@ -798,7 +642,7 @@ function sectionReveal__init() {
   });
   window.addEventListener("resize", onResize, { passive: true });
   window.addEventListener("scroll", requestEndCheck, { passive: true });
-  if (document.querySelector(".loading-page")?.style.display === "none")
+  if (!pageImagesPending())
     start();
   else document.addEventListener("oliveyoung:ready", start, { once: true });
 }
@@ -840,14 +684,13 @@ function appBannerParallax__init() {
     );
   });
 
-  // The existing loader temporarily gives html/body a fixed height.
-  // Measure scroll positions only after that height is released and fonts settle.
+  // Refresh the scroll positions once the page is visible and fonts settle.
   function refreshAfterLoading() {
     document.fonts.ready.then(() => {
       requestAnimationFrame(() => ScrollTrigger.refresh());
     });
   }
-  if (document.querySelector(".loading-page")?.style.display === "none") {
+  if (!pageImagesPending()) {
     refreshAfterLoading();
   } else {
     document.addEventListener("oliveyoung:ready", refreshAfterLoading, {
@@ -1114,8 +957,7 @@ function timeSaleReturn__init(lenis) {
       return true;
     }
     if (mode !== "idle" || delta <= 0) return false;
-    const loader = document.querySelector(".loading-page");
-    if (loader && loader.style.display !== "none") return false;
+    if (pageImagesPending()) return false;
     const stage = scene.querySelector(".sale-stage");
     const current = Math.max(0, scrollY),
       anchor = scene.getBoundingClientRect().top + current;
@@ -1445,7 +1287,7 @@ function timeSaleExpansion__init() {
   new ResizeObserver(requestMeasure).observe(surface);
   new ResizeObserver(requestMeasure).observe(heading);
   measure();
-  if (document.querySelector(".loading-page")?.style.display === "none")
+  if (!pageImagesPending())
     start();
   else document.addEventListener("oliveyoung:ready", start, { once: true });
 }
@@ -1619,7 +1461,6 @@ function placeholderLinks__init() {
 
 // Functions Operate Key ------------------------------ //
 placeholderLinks__init();
-loadingPage__init();
 bannerSwiper__init();
 scrollLeins__init();
 marqueeSlide__init();
